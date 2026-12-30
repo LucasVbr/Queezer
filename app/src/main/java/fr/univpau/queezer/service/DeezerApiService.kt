@@ -15,7 +15,7 @@ data class TrackList(
 )
 
 data class ApiTrack(
-    val preview: String,  // URL d'aperçu de la musique
+    val preview: String?, // URL d'aperçu de la musique
     val album: ApiAlbum,  // Informations sur l'album
     val title: String,    // Titre de la piste
     val artist: Artist    // Informations sur l'artiste

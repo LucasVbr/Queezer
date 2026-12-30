@@ -17,9 +17,10 @@ suspend fun fetchPlaylist(apiUrl: String) : Playlist? {
 
             Playlist(
                 title = playlistResponse.title,
-                tracks = playlistResponse.tracks.data.map { track ->
+                // Deezer has no preview for some tracks: they cannot be guessed
+                tracks = playlistResponse.tracks.data.filter { !it.preview.isNullOrBlank() }.map { track ->
                     Track(
-                        preview = track.preview,
+                        preview = track.preview.orEmpty(),
                         album = track.album.cover,
                         title = Input(value = track.title),
                         artist = Input(value = track.artist.name)
