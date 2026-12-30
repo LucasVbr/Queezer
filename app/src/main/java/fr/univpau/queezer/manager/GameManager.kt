@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Date
-import java.util.Locale
 
 class GameManager() {
     private lateinit var databaseService: DatabaseService
@@ -57,10 +56,7 @@ class GameManager() {
     fun checkTitleAnswer(currentTrack: Track?, answerTitle: String) {
         if (currentTrack == null) return;
 
-        val simpleTitleAnswer = formatString(answerTitle)
-        val simpleTitle = formatString(currentTrack.title.value)
-
-        if (simpleTitle.equals(simpleTitleAnswer, ignoreCase = true)) {
+        if (isSameAnswer(currentTrack.title.value, answerTitle)) {
             currentTrack.title.answer = Answer.CORRECT
             score++
         } else {
@@ -71,27 +67,12 @@ class GameManager() {
     fun checkArtistAnswer(currentTrack: Track?, answerArtist: String) {
         if (currentTrack == null) return;
 
-        val simpleArtistAnswer = formatString(answerArtist)
-        val simpleArtist = formatString(currentTrack.artist.value)
-
-        if (simpleArtist.equals(simpleArtistAnswer, ignoreCase = true)) {
+        if (isSameAnswer(currentTrack.artist.value, answerArtist)) {
             currentTrack.artist.answer = Answer.CORRECT
             score++
         } else {
             currentTrack.artist.answer = Answer.INCORRECT
         }
-    }
-
-    private fun formatString(input: String): String {
-        return input
-            .trim()
-            .lowercase(Locale.ROOT)
-            .removeSurrounding("(", ")")
-            .removeSurrounding("[", "]")
-            .removeSurrounding("{", "}")
-            .removeSurrounding("\"", "\"")
-            .replace("[^a-zA-Z0-9]".toRegex(), "")
-            .trim()
     }
 
     fun getCurrentTrack(): Track? {
@@ -117,11 +98,7 @@ class GameManager() {
 
         currentTrackIndex++
 
-        mediaPlayer = MediaPlayer().apply {
-            setDataSource(playlist.tracks[currentTrackIndex].preview)
-            prepare()
-            start()
-        }
+        playCurrentTrack()
 
         countDownManager.restart()
     }
@@ -129,10 +106,20 @@ class GameManager() {
 
     fun start() {
         countDownManager.start()
-        mediaPlayer = MediaPlayer().apply {
-            setDataSource(playlist.tracks[currentTrackIndex].preview)
-            prepare()
-            start()
+        playCurrentTrack()
+    }
+
+    private fun playCurrentTrack() {
+        mediaPlayer.release()
+        mediaPlayer = MediaPlayer()
+
+        // A preview can be unavailable: keep playing without sound instead of crashing
+        try {
+            mediaPlayer.setDataSource(playlist.tracks[currentTrackIndex].preview)
+            mediaPlayer.prepare()
+            mediaPlayer.start()
+        } catch (e: Exception) {
+            Log.w("GameManager", "Unable to play the preview", e)
         }
     }
 

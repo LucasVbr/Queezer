@@ -2,6 +2,7 @@ package fr.univpau.queezer.view.screens
 
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -85,6 +87,11 @@ fun GameScreen(navController: NavHostController, settings: Settings, database: D
         )
 
         gameManager.start()
+    }
+
+    // Stop the music and the countdown however the player leaves the screen
+    DisposableEffect(Unit) {
+        onDispose { gameManager.stop() }
     }
 
     if (gameManager.getCurrentTrack() == null) {
@@ -259,6 +266,16 @@ fun LoadingScreen() {
 
 @Composable
 fun FinishScreen(gameManager: GameManager, context: Context, navController: NavHostController) {
+    val saveAndLeave = {
+        gameManager.save(context)
+        gameManager.stop()
+        navController.popBackStack()
+        Unit
+    }
+
+    // The system back button must save the score too
+    BackHandler(onBack = saveAndLeave)
+
     Scaffold(
         bottomBar = {
             Row(
@@ -269,11 +286,8 @@ fun FinishScreen(gameManager: GameManager, context: Context, navController: NavH
             ) {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                    gameManager.save(context)
-                    gameManager.stop()
-                    navController.popBackStack()
-                }) { Text(context.resources.getString(R.string.back)) }
+                    onClick = saveAndLeave
+                ) { Text(context.resources.getString(R.string.back)) }
             }
         }
     ) { innerPadding ->
