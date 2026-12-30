@@ -4,6 +4,13 @@ An Android music quiz: listen to a 30-second preview, then guess the title, the 
 
 Built in Kotlin with Jetpack Compose as a university project (Université de Pau, January 2025). The interface is in French. This project is archived and no longer maintained.
 
+<p align="center">
+  <img src="docs/home.png" alt="Home screen" width="200">
+  <img src="docs/game.png" alt="Game in progress, with a blurred album cover" width="200">
+  <img src="docs/settings.png" alt="Settings: playlist, number of tracks and game mode" width="200">
+  <img src="docs/scores.png" alt="Score history" width="200">
+</p>
+
 ## Features
 
 - **Blind test** on any public Deezer playlist, with a 30-second countdown for each track
